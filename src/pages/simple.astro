@@ -2,6 +2,7 @@
 import SimpleLayout from "../layouts/SimpleLayout.astro";
 import ProjectListItem from "../components/ProjectListItem.astro";
 import SkillCategory from "../components/SkillCategory.astro";
+import Portrait from "../components/Portrait.astro";
 import { projects } from "../data/projects";
 import { skillCategories } from "../data/skills";
 
@@ -14,6 +15,7 @@ const sortedProjects = [...projects].sort((a, b) => a.order - b.order);
 
 <SimpleLayout pageTitle={pageTitle}>
   <header class="intro">
+    <div class="intro-portrait"><Portrait size={112} /></div>
     <h1>Landrey Kiker</h1>
     <h2>Web Developer</h2>
     <p>I build for the web, in VR, and the physical world.</p>
@@ -44,6 +46,14 @@ const sortedProjects = [...projects].sort((a, b) => a.order - b.order);
      to bottom quickly instead of getting stopped by each section. */
   .intro {
     padding: 4rem 0 2.5rem;
+  }
+
+  .intro-portrait {
+    margin-bottom: 1.5rem;
+  }
+
+  .intro-portrait:empty {
+    display: none;
   }
 
   .intro h1 {

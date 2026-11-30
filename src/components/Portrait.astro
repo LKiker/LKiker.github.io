@@ -1,0 +1,46 @@
+---
+// Portrait.astro
+// Round headshot shown above the name on both the immersive and simple
+// pages. Picks up src/assets/images/portrait.(jpg|jpeg|png|webp) if it
+// exists and renders nothing otherwise, so the site still builds before
+// a photo has been added.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  size?: number; // displayed diameter in px
+}
+
+const { size = 140 } = Astro.props;
+
+const matches = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/images/portrait.{jpg,jpeg,png,webp}',
+  { eager: true }
+);
+const portrait = Object.values(matches)[0]?.default;
+---
+
+{portrait && (
+  <Image
+    src={portrait}
+    alt="Landrey Kiker"
+    width={size * 2}
+    height={size * 2}
+    fit="cover"
+    class="portrait"
+    style={`--portrait-size: ${size}px`}
+    loading="eager"
+  />
+)}
+
+<style>
+  .portrait {
+    display: block;
+    width: var(--portrait-size);
+    height: var(--portrait-size);
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(94, 234, 212, 0.45); /* --color-accent */
+    box-shadow: 0 0 0 6px rgba(94, 234, 212, 0.08);
+  }
+</style>

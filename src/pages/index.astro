@@ -3,6 +3,7 @@ import Layout from "../layouts/Layout.astro";
 import HeroSeascape from "../components/HeroSeascape.astro";
 import OceanParticles from "../components/OceanParticles.astro";
 import ProjectCard from "../components/ProjectCard.astro";
+import Portrait from "../components/Portrait.astro";
 import { projects } from '../data/projects';
 
 const pageTitle = "Portfolio"
@@ -25,6 +26,7 @@ const pageTitle = "Portfolio"
         <a href="/simple/" class="simple-view-link">simple view</a>
 
         <div class="hero-content" data-lag="0.15">
+            <div class="hero-portrait"><Portrait size={140} /></div>
             <h1>Landrey Kiker</h1>
             <h2>Web Developer</h2>
             <p>
@@ -80,6 +82,16 @@ const pageTitle = "Portfolio"
         position: relative;
         z-index: 2; /* above the canvas */
         max-width: 40ch;
+    }
+
+    .hero-portrait {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .hero-portrait:empty {
+        display: none;
     }
 
     .hero-content h1 {
