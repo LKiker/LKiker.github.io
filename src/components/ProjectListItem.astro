@@ -25,11 +25,15 @@ const hasThumb = Boolean(media.gif || media.poster);
                     GitHub →
                 </a>
             )}
-            {links.live && (
+            {links.live && (links.live.startsWith('/') ? (
+                <a class="link" href={links.live}>
+                    Try it →
+                </a>
+            ) : (
                 <a class="link" href={links.live} target="_blank" rel="noopener noreferrer">
                     Live →
                 </a>
-            )}
+            ))}
         </div>
     </div>
 

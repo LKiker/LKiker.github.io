@@ -8,9 +8,12 @@ interface Props {
 const { project } = Astro.props;
 const { title, description, tags, links, media } = project;
 
-// Media area click target: same destination as the "View on GitHub" link
-// next to it, falling back to the live link if there's no GitHub link.
-const cardHref = links.github ?? links.live ?? null;
+// A live link that starts with "/" is a page on this site (e.g. the
+// playable ripple simulation): it opens in the same tab, gets a "Try it"
+// label, and becomes the media click target ahead of GitHub. Otherwise the
+// media area goes to GitHub, falling back to the live link.
+const liveIsInternal = links.live?.startsWith('/') ?? false;
+const cardHref = (liveIsInternal ? links.live : null) ?? links.github ?? links.live ?? null;
 
 // Lets a gif-based card size its frame to the gif's own proportions
 // instead of the fixed 80vh-capped box video/poster cards use — set as a
@@ -94,11 +97,15 @@ const gifAspectRatio = media.gif ? `${media.gif.width} / ${media.gif.height}` : 
           View on GitHub →
         </a>
       )}
-      {links.live && (
+      {links.live && (liveIsInternal ? (
+        <a class="link" href={links.live}>
+          Try it live →
+        </a>
+      ) : (
         <a class="link" href={links.live} target="_blank" rel="noopener noreferrer">
           View live →
         </a>
-      )}
+      ))}
     </div>
   </div>
 </article>
@@ -491,7 +498,8 @@ const gifAspectRatio = media.gif ? `${media.gif.width} / ${media.gif.height}` : 
     if (!href) return;
 
     const openLink = () => {
-      window.open(href, '_blank', 'noopener,noreferrer');
+      if (href.startsWith('/')) window.location.href = href; // page on this site
+      else window.open(href, '_blank', 'noopener,noreferrer');
     };
 
     frame.addEventListener('click', openLink);

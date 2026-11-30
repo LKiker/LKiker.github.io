@@ -62,6 +62,7 @@ export const projects: Project[] = [
         tags: ["WebGL", "GLSL", "JavaScript"],
         links: {
             github: 'https://github.com/LKiker/ripple-simulation',
+            live: '/ripple/',
         },
         media: {
             gif: ripplesimulation,

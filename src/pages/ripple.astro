@@ -1,0 +1,306 @@
+---
+import SimpleLayout from "../layouts/SimpleLayout.astro";
+
+const pageTitle = "Ripple Simulation — Landrey Kiker";
+const repoUrl = "https://github.com/LKiker/ripple-simulation";
+---
+
+<SimpleLayout pageTitle={pageTitle}>
+  <header class="intro">
+    <a href="/" class="back-link">← Portfolio</a>
+    <h1>Ripple Simulation</h1>
+    <p>
+      Real-time water ripples on a heightmap, solved with the discrete wave
+      equation and rendered with WebGL. Click, tap or drag on the water to add energy.
+    </p>
+  </header>
+
+  <div class="view-toggle" role="group" aria-label="Simulation view">
+    <button id="ripple-view-2d" class="view-btn active" type="button" aria-pressed="true">2D</button>
+    <button id="ripple-view-3d" class="view-btn" type="button" aria-pressed="false">3D</button>
+  </div>
+
+  <div id="ripple-stage" class="stage" data-view="2d">
+    <canvas id="ripple-canvas-2d" class="sim-surface" aria-label="2D ripple simulation. Click or tap to make ripples."></canvas>
+    <div id="ripple-host-3d" class="sim-surface" hidden aria-label="3D ripple simulation. Click or tap to make ripples."></div>
+    <div class="stage-loading" aria-hidden="true">Loading 3D…</div>
+    <p id="ripple-status" class="stage-status" role="status" hidden></p>
+  </div>
+
+  <section class="controls" aria-labelledby="controls-heading">
+    <h2 id="controls-heading" class="section-heading">Parameters</h2>
+    <div class="control-grid">
+      <label class="control">
+        <span class="control-label">Wave speed <output id="ripple-wavespeed-val"></output></span>
+        <input type="range" id="ripple-wavespeed" min="0.05" max="0.5" step="0.05" />
+      </label>
+      <label class="control">
+        <span class="control-label">Damping <output id="ripple-damping-val"></output></span>
+        <input type="range" id="ripple-damping" min="0.9" max="1" step="0.005" />
+      </label>
+      <label class="control">
+        <span class="control-label">Splash radius <output id="ripple-splashradius-val"></output></span>
+        <input type="range" id="ripple-splashradius" min="1" max="20" step="1" />
+      </label>
+      <label class="control">
+        <span class="control-label">Splash strength <output id="ripple-splashstrength-val"></output></span>
+        <input type="range" id="ripple-splashstrength" min="0.1" max="3" step="0.1" />
+      </label>
+    </div>
+    <button id="ripple-reset" class="reset-btn" type="button">Reset</button>
+  </section>
+
+  <section class="about" aria-labelledby="about-heading">
+    <h2 id="about-heading" class="section-heading">How it works</h2>
+    <p>
+      The water is a grid of heights. Every step, each cell moves toward the
+      average of its four neighbours, overshoots based on where it was the
+      step before, and loses a little energy to damping:
+    </p>
+    <pre class="formula">h[t+1] = (2·h[t] − h[t−1] + c²·∇²h[t]) · damping</pre>
+    <p>
+      The 2D view colours each cell by height. The 3D view feeds the same grid
+      into the vertices of a lit three.js plane.
+    </p>
+    <a class="link" href={repoUrl} target="_blank" rel="noopener noreferrer">View on GitHub →</a>
+  </section>
+</SimpleLayout>
+
+<script>
+  import { initRipplePage } from '../scripts/ripple/page.js';
+  initRipplePage();
+</script>
+
+<style>
+  .intro {
+    padding: 3rem 0 1.5rem;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    color: var(--color-accent);
+    text-decoration: none;
+    opacity: 0.8;
+  }
+
+  .back-link:hover {
+    opacity: 1;
+  }
+
+  .intro h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.8rem, 5vw, 2.4rem);
+    letter-spacing: -0.01em;
+    margin: 0 0 0.75rem;
+  }
+
+  .intro p,
+  .about p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--color-muted-text);
+    max-width: 56ch;
+  }
+
+  /* ---- view toggle ---- */
+  .view-toggle {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 1rem;
+    border: 1px solid rgba(94, 234, 212, 0.2);
+    border-radius: 10px;
+    background: rgba(1, 10, 14, 0.5);
+  }
+
+  .view-btn {
+    min-width: 4.5rem;
+    padding: 0.55rem 1.1rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    color: var(--color-muted-text);
+    background: transparent;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+
+  .view-btn.active {
+    background: rgba(94, 234, 212, 0.15);
+    color: var(--color-accent);
+  }
+
+  .view-btn:focus-visible,
+  .reset-btn:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* ---- stage ---- */
+  .stage {
+    position: relative;
+    /* square, but never taller than most of the viewport on desktop */
+    width: min(100%, 72vh);
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #000;
+    border: 1px solid rgba(94, 234, 212, 0.15);
+  }
+
+  .sim-surface {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    /* keep taps and drags on the water from scrolling or zooming the page */
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  .sim-surface[hidden] {
+    display: none;
+  }
+
+  .stage-loading {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-muted-text);
+    pointer-events: none;
+  }
+
+  .stage[data-loading] .stage-loading {
+    display: flex;
+  }
+
+  .stage-status {
+    position: absolute;
+    inset: auto 1rem 1rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.85rem;
+    color: var(--color-surface-text);
+    background: rgba(0, 0, 0, 0.75);
+    border-radius: 8px;
+  }
+
+  .stage-status[hidden] {
+    display: none;
+  }
+
+  /* ---- controls ---- */
+  .controls,
+  .about {
+    padding: 2rem 0;
+  }
+
+  .section-heading {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 0.8rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    margin-bottom: 1rem;
+  }
+
+  .control-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem 2rem;
+    margin-bottom: 1.25rem;
+  }
+
+  @media (min-width: 560px) {
+    .control-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .control {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--color-surface-text);
+  }
+
+  .control-label output {
+    font-family: var(--font-mono);
+    color: var(--color-accent);
+  }
+
+  .control input[type='range'] {
+    width: 100%;
+    accent-color: var(--color-accent);
+    /* taller hit area for fingers */
+    height: 1.75rem;
+  }
+
+  .reset-btn {
+    padding: 0.6rem 1.4rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    color: var(--color-accent);
+    background: transparent;
+    border: 1px solid rgba(94, 234, 212, 0.4);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .reset-btn:hover {
+    background: rgba(94, 234, 212, 0.1);
+  }
+
+  /* ---- about ---- */
+  .about {
+    border-top: 1px solid rgba(94, 234, 212, 0.15);
+  }
+
+  .about p + p,
+  .about .formula + p {
+    margin-top: 1rem;
+  }
+
+  .formula {
+    margin: 1rem 0 0;
+    padding: 0.75rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-surface-text);
+    background: rgba(1, 10, 14, 0.5);
+    border-radius: 8px;
+    overflow-x: auto;
+  }
+
+  .about .link {
+    display: inline-block;
+    margin-top: 1.25rem;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  .about .link:hover {
+    text-decoration: underline;
+  }
+</style>
