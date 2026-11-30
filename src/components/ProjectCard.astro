@@ -18,7 +18,7 @@ const cardHref = links.github ?? links.live ?? null;
 const gifAspectRatio = media.gif ? `${media.gif.width} / ${media.gif.height}` : undefined;
 ---
 
-<article class="project-card" data-project-id={project.id} data-category={project.category} data-lag="0.5">
+<article class="project-card" data-project-id={project.id} data-category={project.category}>
   <div
     class="media-frame"
     data-parallax-depth="0.15"
@@ -252,8 +252,7 @@ const gifAspectRatio = media.gif ? `${media.gif.width} / ${media.gif.height}` : 
         flex-direction: column;
         gap: 0.5rem;
         padding: 1.25rem 1.5rem;
-        background: rgba(0, 0, 0, 0.6);
-        backdrop-filter: blur(6px);
+        background: rgba(0, 0, 0, 0.72);
         color: #fff;
         border-radius: 8px;
     }
@@ -378,41 +377,10 @@ const gifAspectRatio = media.gif ? `${media.gif.width} / ${media.gif.height}` : 
       }
     );
 
-    // depth effect: card is clearest/sharpest centered in viewport,
-    // blurs and dims toward the top/bottom edges of its scroll range
-    // clear as it rises from bottom to center
-    gsap.fromTo(
-      visual,
-      { filter: 'blur(6px) saturate(0.5) brightness(0.8)' },
-      {
-        filter: 'blur(0px) saturate(1) brightness(1)',
-        ease: 'none',
-        scrollTrigger: {
-          trigger: visual,
-          start: 'top bottom',
-          end: '80% bottom',
-          scrub: true,
-        },
-      }
-    );
-
-    // blurs again as it continues past center toward the top
-    gsap.fromTo(
-      visual,
-      { filter: 'blur(0px) saturate(1) brightness(1)' },
-      {
-        filter: 'blur(6px) saturate(0.5) brightness(0.8)',
-        ease: 'none',
-        scrollTrigger: {
-          trigger: visual,
-          start: '20% top',
-          end: 'bottom top',
-          scrub: true,
-        },
-      }
-    );
-
-    // veil tints in/out on the same schedule as the blur
+    // depth effect: card is clearest centered in viewport and dims toward
+    // the top/bottom edges of its scroll range. Done with the veil's
+    // opacity only — scrubbing a CSS filter (blur/saturate) on the media
+    // forced a full repaint of every gif/video each scroll frame.
     if (veil) {
       gsap.fromTo(
         veil,
