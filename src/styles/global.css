@@ -38,21 +38,21 @@ a {
     /* Ocean depth palette, light to dark — matched to sampled ambient
        water color from reference photo (edges, away from the sunburst,
        which the shader renders separately) */
-    --color-surface-aqua: #2e8fac;
-    --color-shallow: #0f516a;
-    --color-mid-water: #0a3f54;
-    --color-deep: #052a38;
-    --color-abyss: #010a0e;
+    --color-surface-aqua: #3d7fc4;
+    --color-shallow: #173f7a;
+    --color-mid-water: #132f5e;
+    --color-deep: #0b1f44;
+    --color-abyss: #050b1c;
 
     /* Text + accent */
-    --color-surface-text: #eaf6f6;
-    --color-muted-text: #a9c4cc;
-    --color-accent: #5eead4;
-    --color-accent-dim: #3fb8a8;
+    --color-surface-text: #eef3fb;
+    --color-muted-text: #b4c3dc;
+    --color-accent: #ffc27a;
+    --color-accent-dim: #e0a15c;
 
     /* ...existing tokens... */
-    --color-ink: #0a2e33;
-    --color-ink-muted: #35606a;
+    --color-ink: #0b1f44;
+    --color-ink-muted: #3b5480;
 }
 
 /* ---------- Ocean background wrapper ---------- */

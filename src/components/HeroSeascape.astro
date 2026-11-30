@@ -48,14 +48,14 @@
 
     const float gravity = 1.0;
     const float waterTension = 0.01;
-    const vec3 seaCol1 = vec3(3.0, 30.0, 32.0) / 255.0;    // shadowed water — deep teal-green
-    const vec3 seaCol2 = vec3(95.0, 225.0, 175.0) / 255.0; // lit highlights — green-leaning teal
+    const vec3 seaCol1 = vec3(10.0, 26.0, 64.0) / 255.0;   // shadowed water — deep blue
+    const vec3 seaCol2 = vec3(110.0, 170.0, 255.0) / 255.0; // lit highlights — bright sky blue
 
     // Stand-in for sky/sun until those get added back deliberately — a
     // flat fog tone matched to the site's palette rather than the
     // original shader's procedural sky.
-    const vec3 FOG_COLOR = vec3(6.0, 66.0, 74.0) / 255.0; // green-leaning mid-water
-    const vec3 SUN_COLOR = vec3(0.85, 0.96, 1.0);
+    const vec3 FOG_COLOR = vec3(22.0, 58.0, 112.0) / 255.0; // mid-water blue
+    const vec3 SUN_COLOR = vec3(1.0, 0.92, 0.78); // warm golden-hour light
 
     // Cheap angular light-shaft falloff from a single screen-space source
     // point — no loop. Distance is normalized per-axis (divided by width
@@ -269,14 +269,14 @@
       col += SUN_COLOR * coreHot * 1.6;
 
       // Radial color ramp around the light source: near-white at the
-      // very center, through green, out to the blue base color — a
+      // very center, through warm peach, out to the blue base color — a
       // color transition, not just a brightness falloff, matching the
       // halo effect in the reference photo.
       vec2 haloDelta = (gl_FragCoord.xy - glowScreenPos) / iResolution.xy;
       float haloDist = length(haloDelta);
-      vec3 haloWhite = vec3(0.98, 1.0, 0.95);
-      vec3 haloGreen = vec3(0.55, 0.95, 0.6);
-      vec3 haloTint = mix(haloWhite, haloGreen, smoothstep(0.0, 0.2, haloDist));
+      vec3 haloWhite = vec3(1.0, 0.98, 0.9);
+      vec3 haloWarm = vec3(1.0, 0.72, 0.45);
+      vec3 haloTint = mix(haloWhite, haloWarm, smoothstep(0.0, 0.2, haloDist));
       float haloStrength = 1.0 - smoothstep(0.12, 0.6, haloDist);
       col = mix(col, haloTint, haloStrength * 0.55);
 

@@ -206,7 +206,7 @@
       // into distance haze before the alpha fade below removes it
       // entirely — two things working together instead of a single hard
       // cutoff doing all the work.
-      vec3 fogColor = vec3(10.0, 63.0, 84.0) / 255.0;
+      vec3 fogColor = vec3(19.0, 47.0, 94.0) / 255.0; // --color-mid-water
       col = mix(col, fogColor, fogAmount * 0.6);
 
       // Fade the TOP edge of the canvas to transparent (gl_FragCoord.y
