@@ -158,7 +158,7 @@ const currentYear = new Date().getFullYear();
   // smoother instance may not exist yet when this script first runs.
   import { ScrollSmoother } from 'gsap/all';
 
-  const backLink = document.querySelector<HTMLAnchorElement>('.back-link');
+  const backLink = document.querySelector<HTMLAnchorElement>('footer .back-link');
 
   backLink?.addEventListener('click', (e) => {
     e.preventDefault();
