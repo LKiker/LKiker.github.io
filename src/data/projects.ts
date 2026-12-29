@@ -9,6 +9,8 @@ export interface Project {
     links: {
         github?: string;
         live?: string;
+        embed?: string;         // address to run inside the TV screen. That site must
+                                // allow it, see src/scripts/crt/frame.ts
     };
     featured: boolean;
 }
@@ -19,10 +21,11 @@ export const projects: Project[] = [
         order: 1,
         title: "Apsis",
         category: 'web',
-        description: "Free fitness app for logging lifts, body weight and food. It works offline and installs straight from the browser, with no app store needed.",
-        tags: ["PWA", "Offline support", "Fitness tracking"],
+        description: "Offline-first fitness app for logging lifts, body weight and food. Everything saves on your phone first, then syncs across your devices, and it installs straight from the browser.",
+        tags: ["React", "TypeScript", "Vite", "Supabase", "Dexie", "PWA"],
         links: {
             live: 'https://apsis.phosphy.com',
+            embed: 'https://apsis.phosphy.com',
         },
         featured: true,
     },

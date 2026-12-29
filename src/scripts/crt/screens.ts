@@ -7,7 +7,7 @@ import { WaveGrid } from '../ripple/waveGrid.js';
 import type { UI, Media } from './ui';
 import { CLIPS, slug } from './clips';
 
-export type Name = 'home' | 'projects' | 'project' | 'skills' | 'contact' | 'setup';
+export type Name = 'home' | 'projects' | 'project' | 'skills' | 'contact' | 'setup' | 'app';
 export const CHANNELS: Name[] = ['home', 'projects', 'skills', 'contact', 'setup'];
 
 export interface App {
@@ -151,7 +151,7 @@ function project(ui: UI, app: App) {
   if (L) {
     const tx = vx + vw + 24;
     ui.text('MADE WITH', tx, vy - 4, 24, '#8fa3e8');
-    p.tags.forEach((t, i) => ui.text(t, tx, vy + 24 + i * 28, 28, '#f1f5ff'));
+    p.tags.forEach((t, i) => ui.text(t, tx, vy + 22 + i * Math.min(28, (vh - 22) / p.tags.length), 28, '#f1f5ff'));
     y = vy + vh + 11;
   } else y = ui.para(p.tags.join(' / '), m, vy + vh + 10, W - m * 2, 20, '#8fa3e8', 20) + 6;
   ui.para(p.description, m, y, W - m * 2, L ? 24 : 21, '#f1f5ff', L ? 22 : 20);
@@ -160,8 +160,22 @@ function project(ui: UI, app: App) {
   let x = m;
   x += back(ui, app, x, by, '#f1f5ff', '#101426', 'projects') + 8;
   if (p.links.github) x += ui.button({ id: 'code', label: L ? 'GITHUB' : 'CODE', x, y: by, href: p.links.github }, 24, '#7dffb0', '#101426') + 8;
-  if (p.links.live) x += ui.button({ id: 'live', label: L ? 'TRY IT LIVE' : 'LIVE', x, y: by, href: p.links.live }, 24, '#ffc42e', '#101426') + 8;
+  if (p.links.live) x += ui.button({ id: 'live', label: L ? 'TRY IT LIVE' : 'LIVE', x, y: by, ...(p.links.embed ? { act: () => app.go('app') } : { href: p.links.live }) }, 24, '#ffc42e', '#101426') + 8;
   ui.button({ id: 'next', label: 'NEXT ►', x: W - m - (L ? 78 : 78), y: by, act: () => app.go('project', (app.pick + 1) % items.length) }, 24, '#f1f5ff', '#101426');
+}
+
+// ---- A live website on the screen (see frame.ts) ---------------------------
+/** Where the site goes, in picture coordinates. */
+export const appBox = (W: number, H: number) => (W > H ? { x: 20, y: 72, w: W - 40, h: H - 98 } : { x: 14, y: 88, w: W - 28, h: H - 122 });
+
+function liveApp(ui: UI, app: App) {
+  const { W, H } = ui, L = wide(ui), m = L ? 46 : 24, p = items[app.pick], by = L ? 28 : 42;
+  ui.rect(0, 0, W, H, '#101426');
+  const x = m + back(ui, app, m, by, '#f1f5ff', '#101426', 'project') + 16;
+  if (L) ui.text(p.title.toUpperCase(), x, by + 1, 32, '#ffc42e');
+  const label = 'OPEN IN TAB';
+  ui.button({ id: 'tab', label, x: W - m - (label.length * 9.6 + 20), y: by, href: p.links.live }, 24, '#ffc42e', '#101426');
+  ui.text(`TUNING IN TO ${p.title.toUpperCase()}...`, W / 2, H / 2 - 20, L ? 32 : 24, '#f1f5ff', 'center');
 }
 
 // ---- Channel 3: studio monitor status page --------------------------------
@@ -241,4 +255,4 @@ function setup(ui: UI, app: App) {
   back(ui, app, m, H - (L ? 58 : 66), '#fff3df', '#0b0b10');
 }
 
-export const screens: Record<Name, (ui: UI, app: App) => void> = { home, projects: projectList, project, skills, contact, setup };
+export const screens: Record<Name, (ui: UI, app: App) => void> = { home, projects: projectList, project, skills, contact, setup, app: liveApp };

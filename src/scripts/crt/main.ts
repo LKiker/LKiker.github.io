@@ -3,7 +3,8 @@
 // tube, and connects the mouse, keyboard and the buttons on the cabinet.
 import { UI, type Media, type Spot } from './ui';
 import { Tube, warp, unwarp, type TubeSettings } from './tube';
-import { screens, items, CHANNELS, type App, type Name } from './screens';
+import { screens, items, appBox, CHANNELS, type App, type Name } from './screens';
+import { createFrame } from './frame';
 import { CLIPS, PORTRAIT, slug } from './clips';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -75,7 +76,8 @@ const app: App = {
   portrait: () => load(PORTRAIT, 'portrait'),
   effects,
 };
-const name = () => (screen === 'project' ? slug(items[app.pick].id) : screen);
+const inProject = () => screen === 'project' || screen === 'app';
+const name = () => (inProject() ? slug(items[app.pick].id) + (screen === 'app' ? '-live' : '') : screen);
 const message = (s: string) => { osd = s; osdUntil = performance.now() + 1800; };
 
 let focusFirst = false;
@@ -84,7 +86,7 @@ function show(n: Name, pick = app.pick) {
   screen = n; app.pick = pick; app.full = false; opened = performance.now(); hot = '';
   focusFirst = layer.contains(document.activeElement);
   if (!still) snow = 1;
-  const ch = CHANNELS.indexOf(n === 'project' ? 'projects' : n) + 1;
+  const ch = CHANNELS.indexOf(inProject() ? 'projects' : n) + 1;
   message(`CH ${String(ch).padStart(2, '0')}`);
   for (const v of store.values()) if (v.el instanceof HTMLVideoElement) v.el.pause();
   if (n === 'project' && !still) {
@@ -93,13 +95,13 @@ function show(n: Name, pick = app.pick) {
   }
 }
 function fromHash() {
-  const h = location.hash.slice(1), i = items.findIndex((p) => slug(p.id) === h);
-  if (i >= 0) show('project', i); else show(CHANNELS.includes(h as Name) ? (h as Name) : 'home');
+  const h = location.hash.slice(1), i = items.findIndex((p) => slug(p.id) === h.replace(/-live$/, ''));
+  if (i >= 0) show(h.endsWith('-live') && items[i].links.embed ? 'app' : 'project', i); else show(CHANNELS.includes(h as Name) ? (h as Name) : 'home');
 }
 addEventListener('popstate', fromHash);
 
 function step(by: number) {
-  const i = CHANNELS.indexOf(screen === 'project' ? 'projects' : screen);
+  const i = CHANNELS.indexOf(inProject() ? 'projects' : screen);
   app.go(CHANNELS[(i + by + CHANNELS.length) % CHANNELS.length]);
 }
 function setPower(v: boolean) {
@@ -119,7 +121,22 @@ function place(el: HTMLElement, s: Spot) {
     .map(([x, y]) => unwarp(x / W * 2 - 1, 1 - y / H * 2, curve()));
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
   const l = Math.min(...xs), r = Math.max(...xs), b = Math.min(...ys), t = Math.max(...ys);
-  el.style.cssText = `left:${(l + 1) * 50}%;top:${(1 - t) * 50}%;width:${(r - l) * 50}%;height:${(t - b) * 50}%`;
+  const at = { left: (l + 1) * 50, top: (1 - t) * 50, width: (r - l) * 50, height: (t - b) * 50 };
+  for (const [k, v] of Object.entries(at)) el.style.setProperty(k, `${v}%`);
+}
+
+const siteBox = $('site'), site = createFrame(siteBox);
+function syncSite() {
+  const p = items[app.pick], live = powered && screen === 'app' ? p.links.embed ?? '' : '';
+  // wait for the channel-change static to clear before covering the picture
+  if (live && app.since < 350) return;
+  site.show(live, p.title);
+  if (!live) return;
+  place(siteBox, { id: '', label: '', ...appBox(W, H) });
+  site.look({
+    scan: on.scan ? knobs.lines * 1.5 : 0, mask: on.mask ? 0.62 : 0, grain: on.grain ? knobs.grain * 1.6 : 0,
+    bright: 0.45 + knobs.bright, tint: TINTS[tint][1],
+  }, layer.clientHeight / (H / 2));
 }
 
 function syncLayer() {
@@ -166,7 +183,7 @@ layer.addEventListener('pointerleave', () => { app.mouse.on = false; });
 addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement).matches('input') || !powered) return;
   if (e.key === 'Escape' || e.key === 'Backspace') {
-    if (app.full) app.toggleFull(); else if (screen === 'project') app.go('projects'); else if (screen !== 'home') app.go('home');
+    if (app.full) app.toggleFull(); else if (screen === 'app') app.go('project'); else if (screen === 'project') app.go('projects'); else if (screen !== 'home') app.go('home');
   } else if (/^Arrow/.test(e.key)) {
     const all = [...layer.children] as HTMLElement[], i = all.indexOf(document.activeElement as HTMLElement);
     const by = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1;
@@ -237,6 +254,7 @@ function frame(now: number) {
   }
   pointer();
   if (powered) { layer.hidden = false; syncLayer(); } else { layer.hidden = true; built = ''; }
+  syncSite();
   // tell screen readers about a new page once its text has settled
   if (told !== name() && app.since > 300) { told = name(); speak.textContent = said; }
 
