@@ -18,6 +18,7 @@ Everything is in `src/scripts/crt/`:
 - `tube.ts` passes that picture to WebGL2 shaders, which add afterglow, bloom, curved glass, scanlines, phosphor stripes, grain and the plastic surround.
 - `main.ts` runs the loop and lays real links and buttons over the picture, so the mouse, keyboard and screen readers work normally.
 - `frame.ts` runs a live website on the screen, for projects with an `embed` address.
+- `ripple.ts` runs the ripple simulation on the screen, in 2D and 3D.
 - `clips.ts` lists the picture or video for each project.
 
 ## Editing content

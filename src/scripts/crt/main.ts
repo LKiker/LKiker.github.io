@@ -3,7 +3,7 @@
 // tube, and connects the mouse, keyboard and the buttons on the cabinet.
 import { UI, type Media, type Spot } from './ui';
 import { Tube, warp, unwarp, type TubeSettings } from './tube';
-import { screens, items, appBox, CHANNELS, type App, type Name } from './screens';
+import { screens, items, appBox, liveScreen, CHANNELS, type App, type Name } from './screens';
 import { createFrame } from './frame';
 import { CLIPS, PORTRAIT, slug } from './clips';
 
@@ -69,15 +69,15 @@ function load(url: string, key: string): Media {
 // ---- channels --------------------------------------------------------------
 let screen: Name = 'home', opened = performance.now(), osd = '', osdUntil = 0;
 const app: App = {
-  now: 0, since: 0, pick: 0, full: false, still, touch: matchMedia('(pointer: coarse)').matches, mouse: { x: W / 2, y: H / 2, on: false },
+  now: 0, since: 0, pick: 0, full: false, still, touch: matchMedia('(pointer: coarse)').matches, mouse: { x: W / 2, y: H / 2, on: false, down: false, tap: false },
   go(n, pick) { show(n, pick); try { history.pushState(null, '', `#${name()}`); } catch { /* some embeds block this */ } },
   toggleFull() { app.full = !app.full; focusFirst = true; },
   media: (id) => (CLIPS[id] ? load(CLIPS[id].video ?? CLIPS[id].image, id) : { el: null, w: 1, h: 1 }),
   portrait: () => load(PORTRAIT, 'portrait'),
   effects,
 };
-const inProject = () => screen === 'project' || screen === 'app';
-const name = () => (inProject() ? slug(items[app.pick].id) + (screen === 'app' ? '-live' : '') : screen);
+const inProject = () => ['project', 'app', 'ripple'].includes(screen);
+const name = () => (inProject() ? slug(items[app.pick].id) + (screen !== 'project' ? '-live' : '') : screen);
 const message = (s: string) => { osd = s; osdUntil = performance.now() + 1800; };
 
 let focusFirst = false;
@@ -96,7 +96,7 @@ function show(n: Name, pick = app.pick) {
 }
 function fromHash() {
   const h = location.hash.slice(1), i = items.findIndex((p) => slug(p.id) === h.replace(/-live$/, ''));
-  if (i >= 0) show(h.endsWith('-live') && items[i].links.embed ? 'app' : 'project', i); else show(CHANNELS.includes(h as Name) ? (h as Name) : 'home');
+  if (i >= 0) show((h.endsWith('-live') && liveScreen(items[i])) || 'project', i); else show(CHANNELS.includes(h as Name) ? (h as Name) : 'home');
 }
 addEventListener('popstate', fromHash);
 
@@ -156,7 +156,11 @@ function syncLayer() {
       el.addEventListener('pointerleave', () => { if (hot === s.id) hot = ''; });
       el.addEventListener('focus', () => { if (el!.matches(':focus-visible')) hot = s.id; });
       el.addEventListener('blur', () => { if (hot === s.id) hot = ''; });
-      el.addEventListener('click', () => ui.spots.find((x) => x.id === s.id)?.act?.());
+      el.addEventListener('click', (e) => {
+        // the water reacts to the press itself, so only keyboard clicks count here
+        if (s.id === 'water' && e.detail) return;
+        ui.spots.find((x) => x.id === s.id)?.act?.();
+      });
     }
     if (s.href) {
       const a = el as HTMLAnchorElement;
@@ -173,17 +177,26 @@ function syncLayer() {
 }
 
 // ---- mouse and keyboard ----------------------------------------------------
-layer.addEventListener('pointermove', (e) => {
+function track(e: PointerEvent) {
   const r = layer.getBoundingClientRect();
   const [x, y] = warp((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2, curve());
-  app.mouse = { x: (x + 1) / 2 * W, y: (1 - y) / 2 * H, on: e.pointerType === 'mouse' };
+  Object.assign(app.mouse, { x: (x + 1) / 2 * W, y: (1 - y) / 2 * H, on: e.pointerType === 'mouse' });
+}
+layer.addEventListener('pointermove', track);
+layer.addEventListener('pointerdown', (e) => {
+  track(e);
+  const el = e.target as HTMLElement;
+  if (el.dataset.id !== 'water' || e.button) return;
+  app.mouse.down = app.mouse.tap = true;
+  el.setPointerCapture(e.pointerId);
 });
+for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => { app.mouse.down = false; });
 layer.addEventListener('pointerleave', () => { app.mouse.on = false; });
 
 addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement).matches('input') || !powered) return;
   if (e.key === 'Escape' || e.key === 'Backspace') {
-    if (app.full) app.toggleFull(); else if (screen === 'app') app.go('project'); else if (screen === 'project') app.go('projects'); else if (screen !== 'home') app.go('home');
+    if (app.full) app.toggleFull(); else if (screen === 'app' || screen === 'ripple') app.go('project'); else if (screen === 'project') app.go('projects'); else if (screen !== 'home') app.go('home');
   } else if (/^Arrow/.test(e.key)) {
     const all = [...layer.children] as HTMLElement[], i = all.indexOf(document.activeElement as HTMLElement);
     const by = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1;

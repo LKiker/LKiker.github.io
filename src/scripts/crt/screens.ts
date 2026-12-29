@@ -6,8 +6,9 @@ import { skillCategories } from '../../data/skills';
 import { WaveGrid } from '../ripple/waveGrid.js';
 import type { UI, Media } from './ui';
 import { CLIPS, slug } from './clips';
+import { rippleScreen } from './ripple';
 
-export type Name = 'home' | 'projects' | 'project' | 'skills' | 'contact' | 'setup' | 'app';
+export type Name = 'home' | 'projects' | 'project' | 'skills' | 'contact' | 'setup' | 'app' | 'ripple';
 export const CHANNELS: Name[] = ['home', 'projects', 'skills', 'contact', 'setup'];
 
 export interface App {
@@ -17,7 +18,7 @@ export interface App {
   full: boolean;               // project picture fills the screen
   touch: boolean;              // finger, not mouse
   still: boolean;              // visitor prefers reduced motion
-  mouse: { x: number; y: number; on: boolean };
+  mouse: { x: number; y: number; on: boolean; down: boolean; tap: boolean };
   go: (n: Name, pick?: number) => void;
   toggleFull: () => void;
   media: (projectId: string) => Media;
@@ -26,6 +27,10 @@ export interface App {
 }
 
 export const items = [...projects].sort((a, b) => a.order - b.order);
+
+/** Which screen "Try it live" opens on the TV, if it can run there. */
+export const liveScreen = (p: (typeof items)[number]): Name | null =>
+  p.id === 'ripple-simulation' ? 'ripple' : p.links.embed ? 'app' : null;
 const wide = (ui: UI) => ui.W > ui.H;
 
 // ---- Channel 1: blue setup menu -------------------------------------------
@@ -162,7 +167,7 @@ function project(ui: UI, app: App) {
   let x = m;
   x += back(ui, app, x, by, '#f1f5ff', '#101426', 'projects') + 8;
   if (p.links.github) x += ui.button({ id: 'code', label: L ? 'GITHUB' : 'CODE', x, y: by, href: p.links.github }, 24, '#7dffb0', '#101426') + 8;
-  if (p.links.live) x += ui.button({ id: 'live', label: L ? 'TRY IT LIVE' : 'LIVE', x, y: by, ...(p.links.embed ? { act: () => app.go('app') } : { href: p.links.live }) }, 24, '#ffc42e', '#101426') + 8;
+  if (p.links.live) x += ui.button({ id: 'live', label: L ? 'TRY IT LIVE' : 'LIVE', x, y: by, ...(liveScreen(p) ? { act: () => app.go(liveScreen(p)!) } : { href: p.links.live }) }, 24, '#ffc42e', '#101426') + 8;
   ui.button({ id: 'next', label: 'NEXT ►', x: W - m - (L ? 78 : 78), y: by, act: () => app.go('project', (app.pick + 1) % items.length) }, 24, '#f1f5ff', '#101426');
 }
 
@@ -257,4 +262,4 @@ function setup(ui: UI, app: App) {
   back(ui, app, m, H - (L ? 58 : 66), '#fff3df', '#0b0b10');
 }
 
-export const screens: Record<Name, (ui: UI, app: App) => void> = { home, projects: projectList, project, skills, contact, setup, app: liveApp };
+export const screens: Record<Name, (ui: UI, app: App) => void> = { home, projects: projectList, project, skills, contact, setup, app: liveApp, ripple: rippleScreen };

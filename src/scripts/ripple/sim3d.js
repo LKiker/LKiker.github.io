@@ -90,29 +90,37 @@ export function createSim3D(container, params) {
   let rafId = 0;
   let running = false;
 
-  function frame(now) {
-    if (!running) return;
+  // one frame: move the water on and draw it
+  function advance(now) {
     const steps = clock.tick(now);
     for (let s = 0; s < steps; s++) grid.step(params.waveSpeed, params.damping);
     if (steps > 0) updateGeometry();
     renderer.render(scene, camera);
+  }
+
+  function frame(now) {
+    if (!running) return;
+    advance(now);
     rafId = requestAnimationFrame(frame);
+  }
+
+  // which grid cell is under a point of the view (-1..1, y up)
+  function cellAt(x, y) {
+    raycaster.setFromCamera(ndc.set(x, y), camera);
+    const hit = raycaster.intersectObject(mesh)[0];
+    if (!hit) return null;
+    const half = PLANE_SIZE / 2;
+    return {
+      x: Math.floor(((hit.point.x + half) / PLANE_SIZE) * n),
+      y: Math.floor(((hit.point.z + half) / PLANE_SIZE) * n),
+    };
   }
 
   const detach = attachPointer(
     canvas,
     (e) => {
       const rect = canvas.getBoundingClientRect();
-      ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(ndc, camera);
-      const hit = raycaster.intersectObject(mesh)[0];
-      if (!hit) return null;
-      const half = PLANE_SIZE / 2;
-      return {
-        x: Math.floor(((hit.point.x + half) / PLANE_SIZE) * n),
-        y: Math.floor(((hit.point.z + half) / PLANE_SIZE) * n),
-      };
+      return cellAt(((e.clientX - rect.left) / rect.width) * 2 - 1, 1 - ((e.clientY - rect.top) / rect.height) * 2);
     },
     (gx, gy, scale) => grid.splash(gx, gy, params.splashRadius, params.splashStrength * scale)
   );
@@ -123,6 +131,14 @@ export function createSim3D(container, params) {
   renderer.render(scene, camera);
 
   return {
+    // canvas, advance and splashView let the TV draw this view itself
+    canvas,
+    advance,
+    /** Splash at a point of the view: 0..1 from its top left corner. */
+    splashView(u, v, scale = 1) {
+      const cell = cellAt(u * 2 - 1, 1 - v * 2);
+      if (cell) grid.splash(cell.x, cell.y, params.splashRadius, params.splashStrength * scale);
+    },
     start() {
       if (running) return;
       running = true;
