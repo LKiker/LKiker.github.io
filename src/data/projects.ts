@@ -1,39 +1,16 @@
-import officeVideo from "../assets/videos/office.mp4";
-import officeImage from "../assets/images/office.png?url";
-import molecularLens from "../assets/images/molecularlens.gif";
-import ripplesimulation from "../assets/images/ripplesimulation.gif";
-import unityshaders from "../assets/images/unityshaders.gif";
-import sump from "../assets/images/sump.jpg";
-import portfoliosite from "../assets/images/portfoliosite.gif";
-
+// Pictures and videos live in src/scripts/crt/clips.ts, matched by id.
 export interface Project {
     id: string;                // slug, used for routing/anchors if needed
     order: number;              // explicit ordering, decoupled from array position
     title: string;
     category: 'web' | 'vr' | 'embedded' | 'other';
-    description: string;        // short, for both pages
-    longDescription?: string;   // optional, only if immersive page wants more copy
+    description: string;        // short, shown on the TV and the text pages
     tags: string[];             // e.g. ["Astro", "TypeScript", "GSAP"]
     links: {
         github?: string;
         live?: string;
     };
-    media: {
-        video?: string;           // path/URL for immersive page
-        gif?: {                   // animated alternative to video — no play/pause control,
-                                   // so pair with `poster` if you want a still fallback for
-                                   // prefers-reduced-motion. Width/height (from the un-suffixed
-                                   // image import, not `?url`) let the card size itself to the
-                                   // gif's native aspect ratio instead of forcing a fixed box.
-            src: string;
-            width: number;
-            height: number;
-        };
-        poster?: string;          // fallback image while video loads, or reduced-motion
-                                   // fallback when paired with `gif`
-        edgeColor?: string;       // for the video edge-dissolve match, if not scroll-derived
-    };
-    featured: boolean;          // could let simple.astro filter/sort featured-first
+    featured: boolean;
 }
 
 export const projects: Project[] = [
@@ -46,9 +23,6 @@ export const projects: Project[] = [
         tags: ["Unity", "C#", "Meta Quest 3", "Mixed Reality"],
         links: {
             github: 'https://github.com/LKiker/MolecularLensAR',
-        },
-        media: {
-            gif: molecularLens,
         },
         featured: true,
     },
@@ -64,9 +38,6 @@ export const projects: Project[] = [
             github: 'https://github.com/LKiker/ripple-simulation',
             live: '/ripple/',
         },
-        media: {
-            gif: ripplesimulation,
-        },
         featured: true,
     },
     
@@ -79,9 +50,6 @@ export const projects: Project[] = [
         tags: ["Unity", "URP", "Shader Graph", "C#"],
         links: {
             github: 'https://github.com/LKiker/unity-shader-showcase',
-        },
-        media: {
-            gif: unityshaders,
         },
         featured: true,
     },
@@ -96,9 +64,6 @@ export const projects: Project[] = [
         links: {
             github: 'https://github.com/LKiker',
         },
-        media: {
-            gif: sump,
-        },
         featured: true,
     },
 
@@ -107,13 +72,10 @@ export const projects: Project[] = [
         order: 4,
         title: "Portfolio Website",
         category: 'other',
-        description: "This underwater themed portfolio site built in Astro and utilizing GSAP animations.",
-        tags: ["Astro", "TypeScript", "GSAP", "WebGL"],
+        description: "This site: a CRT television you can click through, built in Astro. The curved glass, scanlines and phosphor glow are custom WebGL shaders.",
+        tags: ["Astro", "TypeScript", "WebGL", "GLSL"],
         links: {
             github: 'https://github.com/LKiker/Lkiker.github.io',
-        },
-        media: {
-            gif: portfoliosite,
         },
         featured: true,
     },

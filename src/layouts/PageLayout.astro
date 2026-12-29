@@ -1,0 +1,24 @@
+---
+// Frame for ordinary pages (the TV on / has its own).
+import '@fontsource/vt323/latin-400.css';
+import '../styles/global.css';
+
+const { pageTitle } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{pageTitle}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101426" />
+  </head>
+  <body>
+    <div class="container"><slot /></div>
+  </body>
+</html>
+
+<style>
+  .container { max-width: 720px; margin: 0 auto; padding: 0 1.25rem 2rem; }
+</style>

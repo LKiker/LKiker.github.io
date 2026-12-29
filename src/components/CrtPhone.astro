@@ -1,0 +1,113 @@
+---
+// The easy-reading version: phones get it at /, and anyone can open it at
+// /simple/. An ordinary scrolling page. Reading comes first,
+// so the CRT look is kept to headings, pictures and color. Body text is plain.
+import { projects } from '../data/projects';
+import { skillCategories } from '../data/skills';
+import { CLIPS, PORTRAIT, slug } from '../scripts/crt/clips';
+
+const { tvLink = false } = Astro.props;
+const items = [...projects].sort((a, b) => a.order - b.order);
+---
+<main class="phone">
+  <header class="crt">
+    <img src={PORTRAIT} alt="Landrey Kiker" width="480" height="480" />
+    <h1>Landrey Kiker</h1>
+    <p class="role">Web Developer</p>
+    <p>I build for the web, in VR, and the physical world.</p>
+  </header>
+  <nav aria-label="Sections">
+    <a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
+  </nav>
+
+  <section id="projects">
+    <h2>Projects</h2>
+    {items.map((p) => {
+      const clip = CLIPS[p.id];
+      return (
+        <article id={slug(p.id)}>
+          {clip && (
+            <div class="crt shot">
+              {clip.video
+                ? <video src={clip.video} poster={clip.image} width={clip.w} height={clip.h} muted loop playsinline preload="none" aria-label={`${p.title} demo`}></video>
+                : <img src={clip.image} alt={p.title} width={clip.w} height={clip.h} loading="lazy" />}
+            </div>
+          )}
+          <h3>{p.title}</h3>
+          <p>{p.description}</p>
+          <p class="tags">{p.tags.join(', ')}</p>
+          <p class="links">
+            {p.links.live && <a class="main" href={p.links.live}>Try it live</a>}
+            {p.links.github && <a href={p.links.github} target="_blank" rel="noopener noreferrer">GitHub</a>}
+          </p>
+        </article>
+      );
+    })}
+  </section>
+
+  <section id="skills">
+    <h2>Skills</h2>
+    {skillCategories.map((c) => (
+      <h3>{c.label}</h3>
+      <ul>{c.skills.map((s) => <li>{s}</li>)}</ul>
+    ))}
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <a class="row" href="https://www.github.com/LKiker" target="_blank" rel="noopener noreferrer">GitHub<span>github.com/LKiker</span></a>
+    <a class="row" href="https://linkedin.com/in/landreykiker" target="_blank" rel="noopener noreferrer">LinkedIn<span>linkedin.com/in/landreykiker</span></a>
+    {tvLink && <a class="row" href="/">TV version<span>Best on a computer</span></a>}
+  </section>
+</main>
+
+<style>
+  .phone { background: #101426; color: #f1f5ff; font: 17px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  h1, h2, h3, .role, nav { font-family: VT323, monospace; font-weight: 400; line-height: 1; margin: 0; }
+  p { margin: 0; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid #ffc42e; outline-offset: 2px; }
+
+  /* CRT touches: scanlines and a soft glow, never over body text */
+  .crt { position: relative; }
+  .crt::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: repeating-linear-gradient(#0000 0 2px, #00000038 2px 3px), radial-gradient(120% 100% at 50% 50%, #0000 60%, #0006);
+  }
+  h1, h2 { text-shadow: 0 0 14px #8fd0ff99, 1px 0 #ff4d6d66, -1px 0 #3ddcff66; }
+
+  header { padding: 36px 20px 30px; text-align: center; background: radial-gradient(90% 80% at 50% 35%, #0d6fe8, #0a34cc 70%, #0726a4); border-radius: 0 0 26px 26px / 0 0 14px 14px; }
+  header img { width: 132px; height: 132px; border: 4px solid #eafcff; display: block; margin: 0 auto 18px; }
+  header > * { position: relative; z-index: 1; }
+  header img { z-index: 0; }
+  h1 { font-size: clamp(46px, 14.5vw, 64px); }
+  .role { font-size: 28px; color: #ffe9a8; margin: 4px 0 12px; }
+  header p:last-child { font-size: 18px; max-width: 30ch; margin: 0 auto; }
+
+  nav { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); background: #101426; border-bottom: 2px solid #2b3873; }
+  nav a { min-height: 52px; display: grid; place-items: center; font-size: 25px; text-decoration: none; }
+  nav a:active { background: #fff6d6; color: #2a2414; }
+
+  section, article { scroll-margin-top: 54px; }
+  section { padding: 34px max(20px, 50% - 320px); }
+  h2 { font-size: 46px; margin-bottom: 20px; }
+  article + article { margin-top: 44px; }
+  .shot { border-radius: 14px; overflow: hidden; background: #05070c; margin-bottom: 16px; }
+  .shot > * { display: block; width: 100%; height: auto; max-height: 340px; object-fit: contain; }
+  article h3 { font-size: 32px; color: #ffc42e; margin-bottom: 8px; }
+  .tags { margin-top: 10px; font-size: 15px; color: #b3c2f5; }
+  .links { display: flex; gap: 10px; margin-top: 16px; }
+  .links a { flex: 1; min-height: 48px; display: grid; place-items: center; border: 2px solid #7f92dc; border-radius: 8px; font-weight: 600; text-decoration: none; }
+  .links .main { background: #ffc42e; border-color: #ffc42e; color: #1c1604; }
+
+  #skills { background: #43534a; }
+  #skills h3 { font-size: 27px; color: #b9f2dc; }
+  ul { list-style: none; margin: 8px 0 24px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  ul:last-child { margin-bottom: 0; }
+  li { padding: 6px 14px; border: 2px solid #8fa598; border-radius: 8px; font-size: 18px; }
+
+  #contact { background: #17122b; padding-bottom: max(40px, env(safe-area-inset-bottom)); }
+  .row { display: block; padding: 14px 16px; border-radius: 8px; background: #2a2250; font-size: 20px; font-weight: 600; text-decoration: none; }
+  .row + .row { margin-top: 12px; }
+  .row span { display: block; font-size: 16px; font-weight: 400; color: #ffe27a; overflow-wrap: anywhere; }
+</style>

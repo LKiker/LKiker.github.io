@@ -1,112 +1,26 @@
 ---
-import SimpleLayout from "../layouts/SimpleLayout.astro";
-import ProjectListItem from "../components/ProjectListItem.astro";
-import SkillCategory from "../components/SkillCategory.astro";
-import Portrait from "../components/Portrait.astro";
-import { projects } from "../data/projects";
-import { skillCategories } from "../data/skills";
-
-const pageTitle = "Landrey Kiker — Portfolio";
-
-// Same explicit ordering the immersive page uses, so both views stay in
-// sync without needing to touch this file whenever projects.ts changes.
-const sortedProjects = [...projects].sort((a, b) => a.order - b.order);
+// Plain text page: the phone version of the site, at any screen size.
+import '@fontsource/vt323/latin-400.css';
+import CrtPhone from '../components/CrtPhone.astro';
 ---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Landrey Kiker, Web Developer</title>
+    <meta name="description" content="Portfolio of Landrey Kiker, web developer: projects, skills and contact." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a34cc" />
+  </head>
+  <body>
+    <CrtPhone tvLink />
+    <script>import { playClips } from '../scripts/crt/clips-play'; playClips();</script>
+  </body>
+</html>
 
-<SimpleLayout pageTitle={pageTitle}>
-  <header class="intro">
-    <div class="intro-portrait"><Portrait size={112} /></div>
-    <h1>Landrey Kiker</h1>
-    <h2>Web Developer</h2>
-    <p>I build for the web, in VR, and the physical world.</p>
-  </header>
-
-  <section class="section" aria-labelledby="skills-heading">
-    <h2 id="skills-heading" class="section-heading">Skills</h2>
-    <div class="skills-grid">
-      {skillCategories.map((category) => (
-        <SkillCategory category={category} />
-      ))}
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="projects-heading">
-    <h2 id="projects-heading" class="section-heading">Projects</h2>
-    <div class="projects-list">
-      {sortedProjects.map((project) => (
-        <ProjectListItem project={project} />
-      ))}
-    </div>
-  </section>
-</SimpleLayout>
-
-<style>
-  /* Generous, resume-like vertical rhythm — sections are separated by a
-     thin rule rather than heavy visual weight, so the eye can scan top
-     to bottom quickly instead of getting stopped by each section. */
-  .intro {
-    padding: 4rem 0 2.5rem;
-  }
-
-  .intro-portrait {
-    margin-bottom: 1.5rem;
-  }
-
-  .intro-portrait:empty {
-    display: none;
-  }
-
-  .intro h1 {
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: clamp(1.8rem, 5vw, 2.4rem);
-    letter-spacing: -0.01em;
-    color: var(--color-surface-text);
-    margin: 0;
-  }
-
-  .intro h2 {
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: 0.85rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--color-accent);
-    margin: 0.6rem 0 1rem;
-  }
-
-  .intro p {
-    font-family: var(--font-body);
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: var(--color-muted-text);
-    max-width: 46ch;
-    margin: 0;
-  }
-
-  .section {
-    padding: 2.5rem 0;
-    border-top: 1px solid rgba(255, 194, 122, 0.15);
-  }
-
-  .section-heading {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-accent);
-    margin: 0 0 1.5rem;
-  }
-
-  .skills-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
-
-  .projects-list {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-  }
+<style is:global>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #17122b; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 </style>

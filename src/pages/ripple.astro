@@ -1,13 +1,13 @@
 ---
-import SimpleLayout from "../layouts/SimpleLayout.astro";
+import PageLayout from "../layouts/PageLayout.astro";
 
 const pageTitle = "Ripple Simulation — Landrey Kiker";
 const repoUrl = "https://github.com/LKiker/ripple-simulation";
 ---
 
-<SimpleLayout pageTitle={pageTitle}>
+<PageLayout pageTitle={pageTitle}>
   <header class="intro">
-    <a href="/" class="home-link">← Portfolio</a>
+    <a href="/#ripple-simulation" class="home-link">← Back to portfolio</a>
     <h1>Ripple Simulation</h1>
     <p>
       Real-time water ripples on a heightmap, solved with the discrete wave
@@ -64,7 +64,7 @@ const repoUrl = "https://github.com/LKiker/ripple-simulation";
     </p>
     <a class="link" href={repoUrl} target="_blank" rel="noopener noreferrer">View on GitHub →</a>
   </section>
-</SimpleLayout>
+</PageLayout>
 
 <script>
   import { initRipplePage } from '../scripts/ripple/page.js';
@@ -80,8 +80,7 @@ const repoUrl = "https://github.com/LKiker/ripple-simulation";
     display: inline-block;
     margin-bottom: 1.5rem;
     font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
+    font-size: 1.4rem;
     color: var(--color-accent);
     text-decoration: none;
     opacity: 0.8;
@@ -93,15 +92,16 @@ const repoUrl = "https://github.com/LKiker/ripple-simulation";
 
   .intro h1 {
     font-family: var(--font-display);
-    font-weight: 600;
-    font-size: clamp(1.8rem, 5vw, 2.4rem);
-    letter-spacing: -0.01em;
+    font-weight: 400;
+    font-size: clamp(2.6rem, 9vw, 3.6rem);
+    line-height: 1;
+    text-shadow: 0 0 14px #8fd0ff99, 1px 0 #ff4d6d66, -1px 0 #3ddcff66;
     margin: 0 0 0.75rem;
   }
 
   .intro p,
   .about p {
-    font-size: 0.95rem;
+    font-size: 1.06rem;
     line-height: 1.6;
     color: var(--color-muted-text);
     max-width: 56ch;
@@ -113,17 +113,16 @@ const repoUrl = "https://github.com/LKiker/ripple-simulation";
     gap: 4px;
     padding: 4px;
     margin-bottom: 1rem;
-    border: 1px solid rgba(255, 194, 122, 0.2);
+    border: 1px solid #5a6bb0;
     border-radius: 10px;
-    background: rgba(5, 11, 28, 0.5);
+    background: #0a0d1a;
   }
 
   .view-btn {
     min-width: 4.5rem;
     padding: 0.55rem 1.1rem;
     font-family: var(--font-mono);
-    font-size: 0.8rem;
-    letter-spacing: 0.08em;
+    font-size: 1.3rem;
     color: var(--color-muted-text);
     background: transparent;
     border: none;
@@ -132,7 +131,7 @@ const repoUrl = "https://github.com/LKiker/ripple-simulation";
   }
 
   .view-btn.active {
-    background: rgba(255, 194, 122, 0.15);
+    background: #2b3873;
     color: var(--color-accent);
   }
 
@@ -152,7 +151,7 @@ const repoUrl = "https://github.com/LKiker/ripple-simulation";
     border-radius: 10px;
     overflow: hidden;
     background: #000;
-    border: 1px solid rgba(255, 194, 122, 0.15);
+    border: 1px solid #2b3873;
   }
 
   .sim-surface {
@@ -166,6 +165,16 @@ const repoUrl = "https://github.com/LKiker/ripple-simulation";
     cursor: crosshair;
   }
 
+  /* the same scanlines as the TV, on top of the water */
+  .stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(#0000 0 2px, #00000038 2px 3px),
+      radial-gradient(120% 100% at 50% 50%, #0000 60%, #0007);
+  }
+
   .sim-surface[hidden] {
     display: none;
   }
@@ -177,7 +186,7 @@ const repoUrl = "https://github.com/LKiker/ripple-simulation";
     align-items: center;
     justify-content: center;
     font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: 1.3rem;
     color: var(--color-muted-text);
     pointer-events: none;
   }
@@ -190,7 +199,7 @@ const repoUrl = "https://github.com/LKiker/ripple-simulation";
     position: absolute;
     inset: auto 1rem 1rem;
     padding: 0.75rem 1rem;
-    font-size: 0.85rem;
+    font-size: 1rem;
     color: var(--color-surface-text);
     background: rgba(0, 0, 0, 0.75);
     border-radius: 8px;
@@ -208,10 +217,8 @@ const repoUrl = "https://github.com/LKiker/ripple-simulation";
 
   .section-heading {
     font-family: var(--font-display);
-    font-weight: 500;
-    font-size: 0.8rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+    font-weight: 400;
+    font-size: 2rem;
     color: var(--color-accent);
     margin-bottom: 1rem;
   }
@@ -238,7 +245,7 @@ const repoUrl = "https://github.com/LKiker/ripple-simulation";
   .control-label {
     display: flex;
     justify-content: space-between;
-    font-size: 0.85rem;
+    font-size: 1rem;
     color: var(--color-surface-text);
   }
 
@@ -257,22 +264,21 @@ const repoUrl = "https://github.com/LKiker/ripple-simulation";
   .reset-btn {
     padding: 0.6rem 1.4rem;
     font-family: var(--font-mono);
-    font-size: 0.8rem;
-    letter-spacing: 0.06em;
+    font-size: 1.3rem;
     color: var(--color-accent);
     background: transparent;
-    border: 1px solid rgba(255, 194, 122, 0.4);
+    border: 1px solid #ffc42e;
     border-radius: 8px;
     cursor: pointer;
   }
 
   .reset-btn:hover {
-    background: rgba(255, 194, 122, 0.1);
+    background: #2b3873;
   }
 
   /* ---- about ---- */
   .about {
-    border-top: 1px solid rgba(255, 194, 122, 0.15);
+    border-top: 1px solid #2b3873;
   }
 
   .about p + p,
@@ -284,9 +290,9 @@ const repoUrl = "https://github.com/LKiker/ripple-simulation";
     margin: 1rem 0 0;
     padding: 0.75rem 1rem;
     font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: 1.3rem;
     color: var(--color-surface-text);
-    background: rgba(5, 11, 28, 0.5);
+    background: #0a0d1a;
     border-radius: 8px;
     overflow-x: auto;
   }
@@ -295,7 +301,7 @@ const repoUrl = "https://github.com/LKiker/ripple-simulation";
     display: inline-block;
     margin-top: 1.25rem;
     font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: 1.3rem;
     color: var(--color-accent);
     text-decoration: none;
   }

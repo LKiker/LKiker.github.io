@@ -16,6 +16,7 @@ body {
     font-family: var(--font-body);
     color: var(--color-surface-text);
     line-height: 1.5;
+    background: var(--color-page);
 }
 
 img,
@@ -28,44 +29,16 @@ a {
     color: inherit;
 }
 
-/* ---------- Design tokens ---------- */
+/* ---------- Design tokens (the TV's colors) ---------- */
 :root {
-    /* Type */
-    --font-display: 'Space Grotesk', sans-serif;
-    --font-body: 'IBM Plex Sans', sans-serif;
-    --font-mono: 'IBM Plex Mono', monospace;
+    --font-display: VT323, monospace;
+    --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: VT323, monospace;
 
-    /* Ocean depth palette, light to dark — matched to sampled ambient
-       water color from reference photo (edges, away from the sunburst,
-       which the shader renders separately) */
-    --color-surface-aqua: #3d7fc4;
-    --color-shallow: #173f7a;
-    --color-mid-water: #132f5e;
-    --color-deep: #0b1f44;
-    --color-abyss: #050b1c;
-
-    /* Text + accent */
-    --color-surface-text: #eef3fb;
-    --color-muted-text: #b4c3dc;
-    --color-accent: #ffc27a;
-    --color-accent-dim: #e0a15c;
-
-    /* ...existing tokens... */
-    --color-ink: #0b1f44;
-    --color-ink-muted: #3b5480;
-}
-
-/* ---------- Ocean background wrapper ---------- */
-.ocean {
-    min-height: 100vh;
-    background: linear-gradient(
-      180deg,
-      var(--color-surface-aqua) 0%,
-      var(--color-shallow) 20%,
-      var(--color-mid-water) 45%,
-      var(--color-deep) 70%,
-      var(--color-abyss) 100%
-    );
+    --color-page: #101426;
+    --color-surface-text: #f1f5ff;
+    --color-muted-text: #c3cef5;
+    --color-accent: #ffc42e;
 }
 
 /* ---------- Reduced motion ---------- */

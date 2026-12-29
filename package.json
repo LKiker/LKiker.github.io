@@ -12,8 +12,9 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@fontsource/vt323": "^6.0.1",
+    "@fontsource/zilla-slab": "^6.0.0",
     "astro": "^7.0.4",
-    "gsap": "^3.15.0",
     "three": "^0.187.0"
   }
 }
