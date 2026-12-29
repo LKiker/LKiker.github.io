@@ -105,12 +105,14 @@ function projectList(ui: UI, app: App) {
   drawWater(ui, app);
   ui.text('PROJECTS', W / 2, L ? 48 : 60, 64, '#f4f7ff', 'center');
   ui.text(`${items.length} TO CHOOSE FROM`, W / 2, L ? 108 : 120, 24, '#a9c4ee', 'center');
-  const row = L ? 41 : 44, y0 = L ? 144 : 180;
+  const y0 = L ? 138 : 180;
+  // rows shrink to fit as projects are added
+  const row = Math.min(44, Math.floor((H - (L ? 74 : 80) - y0) / items.length));
   const lit = items.some((p) => ui.hot === slug(p.id)) ? ui.hot : slug(items[0].id);
   items.forEach((p, i) => {
     const id = slug(p.id), y = y0 + i * row, hot = id === lit;
     ui.spot({ id, label: p.title, x: L ? 90 : 14, y, w: W - (L ? 180 : 28), h: row, act: () => app.go('project', i) });
-    ui.text(p.title.toUpperCase(), W / 2, y + 4, L ? 34 : 28, hot ? '#ffc42e' : '#eef3ff', 'center');
+    ui.text(p.title.toUpperCase(), W / 2, y + (row - (L ? 34 : 28)) / 2, L ? 34 : 28, hot ? '#ffc42e' : '#eef3ff', 'center');
   });
   back(ui, app, L ? 46 : 26, H - (L ? 68 : 74), '#eef3ff', '#10264f');
   if (L) ui.text('STIR THE WATER', W - 46, H - 62, 24, '#7fa8e0', 'right');

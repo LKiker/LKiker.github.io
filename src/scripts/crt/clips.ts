@@ -11,12 +11,14 @@ import shadersP from '../../assets/crt/shaders-poster.jpg?url';
 import thisSite from '../../assets/crt/this-site.mp4';
 import thisSiteP from '../../assets/crt/this-site-poster.jpg?url';
 import apsis from '../../assets/crt/apsis.jpg?url';
+import physical from '../../assets/crt/play-physical.jpg?url';
 import sump from '../../assets/crt/sump.jpg?url';
 import portrait from '../../assets/crt/portrait.jpg?url';
 
 export interface Clip { image: string; video?: string; w: number; h: number }
 export const CLIPS: Record<string, Clip> = {
   'apsis': { image: apsis, w: 1100, h: 619 },
+  'play-physical': { image: physical, w: 1100, h: 544 },
   'molecular-lens-ar': { video: molecular, image: molecularP, w: 426, h: 240 },
   'ripple-simulation': { video: ripple, image: rippleP, w: 640, h: 360 },
   'unity-urp-shader-showcase': { video: shaders, image: shadersP, w: 480, h: 600 },
