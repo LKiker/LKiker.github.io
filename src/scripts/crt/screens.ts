@@ -130,7 +130,7 @@ function project(ui: UI, app: App) {
     ui.rect(0, 0, W, H, '#05070c');
     ui.media(media, 0, 0, W, H, 'contain');
     ui.spot({ id: 'watch', label: 'Leave full screen', x: 0, y: 0, w: W, h: H, act: app.toggleFull });
-    ui.text(moving ? 'PLAY ►' : 'PHOTO', m, 34, 32, '#ffffff');
+    if (moving) ui.text('PLAY ►', m, 34, 32, '#ffffff');
     ui.text('CLICK TO CLOSE', W - m, H - 62, 24, '#ffffff', 'right');
     return;
   }
@@ -143,9 +143,9 @@ function project(ui: UI, app: App) {
   const over = ui.spot({ id: 'watch', label: `Watch ${p.title} full screen`, x: vx, y: vy, w: vw, h: vh, act: app.toggleFull });
   ui.rect(vx - 3, vy - 3, vw + 6, vh + 6, over ? '#ffc42e' : '#5a6bb0');
   ui.media(media, vx, vy, vw, vh, 'contain');
-  const note = over ? 'FULL SCREEN' : moving ? `PLAY ► ${clock}` : 'PHOTO';
-  ui.rect(vx, vy, note.length * 9.6 + 18, 30, '#101426');
-  ui.text(note, vx + 9, vy + 3, 24, '#ffffff');
+  const note = over ? 'FULL SCREEN' : moving ? `PLAY ► ${clock}` : '';
+  if (note) ui.rect(vx, vy, note.length * 9.6 + 18, 30, '#101426');
+  if (note) ui.text(note, vx + 9, vy + 3, 24, '#ffffff');
 
   let y: number;
   if (L) {
