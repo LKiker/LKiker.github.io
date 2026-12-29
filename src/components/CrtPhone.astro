@@ -37,7 +37,7 @@ const items = [...projects].sort((a, b) => a.order - b.order);
           <p>{p.description}</p>
           <p class="tags">{p.tags.join(', ')}</p>
           <p class="links">
-            {p.links.live && <a class="main" href={p.links.live}>Try it live</a>}
+            {p.links.live && <a class="main" href={p.links.live} target={p.links.live.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">Try it live</a>}
             {p.links.github && <a href={p.links.github} target="_blank" rel="noopener noreferrer">GitHub</a>}
           </p>
         </article>

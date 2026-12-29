@@ -15,8 +15,21 @@ export interface Project {
 
 export const projects: Project[] = [
     {
-        id: 'molecular-lens-ar',
+        id: 'apsis',
         order: 1,
+        title: "Apsis",
+        category: 'web',
+        description: "Free fitness app for logging lifts, body weight and food. It works offline and installs straight from the browser, with no app store needed.",
+        tags: ["PWA", "Offline support", "Fitness tracking"],
+        links: {
+            live: 'https://apsis.phosphy.com',
+        },
+        featured: true,
+    },
+
+    {
+        id: 'molecular-lens-ar',
+        order: 2,
         title: "Molecular Lens AR",
         category: 'vr',
         description: "Mixed-reality educational tool built for the Meta Quest 3. It places a 3D protein model into the users physical environment and enables interactive learning through direct manipulation, click-into-model exploration, and a built-in multiple-choice quiz.",
@@ -29,7 +42,7 @@ export const projects: Project[] = [
 
     {
         id: 'ripple-simulation',
-        order: 2,
+        order: 3,
         title: "Ripple Simulation",
         category: 'web',
         description: "Interactive 2D and 3D water ripple simulation built from scratch using WebGL. It visualizes real-time wave propagation on a heightmap and allows users to inject energy through mouse interaction, demonstrating core physics and real-time graphics concepts.",
@@ -43,7 +56,7 @@ export const projects: Project[] = [
     
     {
         id: 'unity-urp-shader-showcase',
-        order: 3,
+        order: 4,
         title: "Unity URP Shader Showcase",
         category: 'other',
         description: "Stylized shaders (Toon, Water) rendered on a custom robot model using Unity URP.",
@@ -56,7 +69,7 @@ export const projects: Project[] = [
 
     {
         id: 'aquarium filtration system',
-        order: 4,
+        order: 5,
         title: "Aquarium Filtration System",
         category: 'other',
         description: "75 gallon aquarium stand and sump designed for handling the flow and filtration of African Cichlids.",
@@ -69,7 +82,7 @@ export const projects: Project[] = [
 
     {
         id: 'Portfolio site',
-        order: 4,
+        order: 6,
         title: "Portfolio Website",
         category: 'other',
         description: "This site: a CRT television you can click through, built in Astro. The curved glass, scanlines and phosphor glow are custom WebGL shaders.",
